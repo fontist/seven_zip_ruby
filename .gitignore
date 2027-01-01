@@ -3,6 +3,7 @@
 *.obj
 *.so
 *.bundle
+*.dSYM/
 *.bak
 mkmf.log
 .bundle
@@ -24,5 +25,7 @@ XTAGS
 ext/seven_zip_ruby/Makefile
 ext/seven_zip_ruby/*.def
 ext/seven_zip_ruby/*.pdb
+ext/7zip/Makefile
+ext/7zip/CPP/7zip/Bundles/Format7zF/_o/
 ext/p7zip/makefile.machine
 .vscode

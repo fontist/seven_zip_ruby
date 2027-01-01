@@ -16,7 +16,6 @@
 #include <oleauto.h>
 #include <initguid.h>
 #else
-#include <windows.h>
 struct IEnumSTATPROPSTG;
 #include <CPP/Common/MyWindows.h>
 #include <CPP/Common/MyInitGuid.h>
@@ -33,6 +32,14 @@ struct IEnumSTATPROPSTG;
 #include <CPP/Windows/PropVariant.h>
 #include <CPP/7zip/Archive/IArchive.h>
 #include <CPP/7zip/IPassword.h>
+
+// 7-Zip 23+ renamed the MY_UNKNOWN_IMP* helpers to Z7_COM_UNKNOWN_IMP_*.
+#ifndef MY_UNKNOWN_IMP1
+#define MY_UNKNOWN_IMP1(i) Z7_COM_UNKNOWN_IMP_1(i) public:
+#endif
+#ifndef MY_UNKNOWN_IMP2
+#define MY_UNKNOWN_IMP2(i1, i2) Z7_COM_UNKNOWN_IMP_2(i1, i2) public:
+#endif
 
 
 #include "mutex.h"

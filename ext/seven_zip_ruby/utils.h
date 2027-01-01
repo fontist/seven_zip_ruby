@@ -8,7 +8,7 @@
 #include <windows.h>
 #include <oleauto.h>
 #else
-#include <windows.h>
+#include <CPP/Common/MyWindows.h>
 #endif
 
 #include <ruby.h>

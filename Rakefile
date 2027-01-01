@@ -8,8 +8,8 @@ begin
 rescue LoadError
 end
 
-BINARY_FILES = [ "seven_zip_ruby/seven_zip_archive.so", "p7zip/bin/7z.so", "seven_zip_ruby/seven_zip_archive.bundle" ]
-EXTENSIONS = [ "seven_zip_ruby", "p7zip" ]
+BINARY_FILES = [ "seven_zip_ruby/seven_zip_archive.so", "seven_zip_ruby/seven_zip_archive.bundle" ]
+EXTENSIONS = [ "7zip", "seven_zip_ruby" ]
 MAKE = (ENV["MAKE"] || ENV["make"] || (RUBY_PLATFORM.include?("mswin") ? "nmake" : "make"))
 
 task :build_platform => [ :pre_platform, :build, :post_platform ]
@@ -46,7 +46,6 @@ task :clean_local do
 end
 
 task :build_binary do
-  FileUtils.cp "ext/p7zip/makefile","ext/p7zip/makefile.old"
   EXTENSIONS.each do |ext|
     Dir.chdir "ext/#{ext}" do
       FileUtils.rm_f(BINARY_FILES.map{ |i| "ext/#{i}" })
@@ -64,8 +63,6 @@ EOS
       sh "#{MAKE}"
     end
   end
-  FileUtils.rm_f "ext/p7zip/Makefile"
-  FileUtils.mv "ext/p7zip/makefile.old","ext/p7zip/makefile"
 end
 
 task :copy_binary do

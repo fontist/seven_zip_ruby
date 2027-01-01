@@ -24,6 +24,6 @@ Gem::Specification.new do |spec|
   spec.add_development_dependency "rake", "~> 13"
   spec.add_development_dependency "rspec", "~> 3"
 
+  spec.extensions << "ext/7zip/extconf.rb"
   spec.extensions << "ext/seven_zip_ruby/extconf.rb"
-  spec.extensions << "ext/p7zip/extconf.rb"
 end
