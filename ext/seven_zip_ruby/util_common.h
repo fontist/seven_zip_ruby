@@ -9,6 +9,13 @@
 #include <type_traits>
 
 #include <ruby.h>
+#include <ruby/version.h>
+
+#if defined(RUBY_API_VERSION_CODE) && RUBY_API_VERSION_CODE >= 30000
+#define SEVEN_ZIP_METHOD_FUNC(func) (func)
+#else
+#define SEVEN_ZIP_METHOD_FUNC(func) RUBY_METHOD_FUNC(func)
+#endif
 
 extern "C" VALUE rubyCppUtilFunctionForProtect(VALUE p);
 extern "C" void *rubyCppUtilFunction1(void *p);
@@ -57,11 +64,14 @@ void runRubyFunction(T func)
 }
 
 
+template<typename T>
+const rb_data_type_t *dataType();
+
 template<typename T, VALUE (T::*func)()>
 VALUE wrappedFunction0(VALUE self)
 {
     T *p;
-    Data_Get_Struct(self, T, p);
+    TypedData_Get_Struct(self, T, dataType<T>(), p);
 
     VALUE exc = Qnil;
     try{
@@ -84,7 +94,7 @@ template<typename T, typename U, VALUE (U::*func)()>
 VALUE wrappedFunction0(VALUE self)
 {
     T *p;
-    Data_Get_Struct(self, T, p);
+    TypedData_Get_Struct(self, T, dataType<T>(), p);
     U *u = p;
 
     VALUE exc = Qnil;
@@ -108,7 +118,7 @@ template<typename T, VALUE (T::*func)(VALUE)>
 VALUE wrappedFunction1(VALUE self, VALUE a1)
 {
     T *p;
-    Data_Get_Struct(self, T, p);
+    TypedData_Get_Struct(self, T, dataType<T>(), p);
 
     VALUE exc = Qnil;
     try{
@@ -131,7 +141,7 @@ template<typename T, typename U, VALUE (U::*func)(VALUE)>
 VALUE wrappedFunction1(VALUE self, VALUE a1)
 {
     T *p;
-    Data_Get_Struct(self, T, p);
+    TypedData_Get_Struct(self, T, dataType<T>(), p);
     U *u = p;
 
     VALUE exc = Qnil;
@@ -155,7 +165,7 @@ template<typename T, VALUE (T::*func)(VALUE, VALUE)>
 VALUE wrappedFunction2(VALUE self, VALUE a1, VALUE a2)
 {
     T *p;
-    Data_Get_Struct(self, T, p);
+    TypedData_Get_Struct(self, T, dataType<T>(), p);
 
     VALUE exc = Qnil;
     try{
@@ -178,7 +188,7 @@ template<typename T, typename U, VALUE (U::*func)(VALUE, VALUE)>
 VALUE wrappedFunction2(VALUE self, VALUE a1, VALUE a2)
 {
     T *p;
-    Data_Get_Struct(self, T, p);
+    TypedData_Get_Struct(self, T, dataType<T>(), p);
     U *u = p;
 
     VALUE exc = Qnil;
@@ -202,7 +212,7 @@ template<typename T, VALUE (T::*func)(VALUE, VALUE, VALUE)>
 VALUE wrappedFunction3(VALUE self, VALUE a1, VALUE a2, VALUE a3)
 {
     T *p;
-    Data_Get_Struct(self, T, p);
+    TypedData_Get_Struct(self, T, dataType<T>(), p);
 
     VALUE exc = Qnil;
     try{
@@ -225,7 +235,7 @@ template<typename T, typename U, VALUE (U::*func)(VALUE, VALUE, VALUE)>
 VALUE wrappedFunction3(VALUE self, VALUE a1, VALUE a2, VALUE a3)
 {
     T *p;
-    Data_Get_Struct(self, T, p);
+    TypedData_Get_Struct(self, T, dataType<T>(), p);
     U *u = p;
 
     VALUE exc = Qnil;
@@ -249,7 +259,7 @@ template<typename T, VALUE (T::*func)(VALUE, VALUE, VALUE, VALUE)>
 VALUE wrappedFunction4(VALUE self, VALUE a1, VALUE a2, VALUE a3, VALUE a4)
 {
     T *p;
-    Data_Get_Struct(self, T, p);
+    TypedData_Get_Struct(self, T, dataType<T>(), p);
 
     VALUE exc = Qnil;
     try{
@@ -272,7 +282,7 @@ template<typename T, typename U, VALUE (U::*func)(VALUE, VALUE, VALUE, VALUE)>
 VALUE wrappedFunction4(VALUE self, VALUE a1, VALUE a2, VALUE a3, VALUE a4)
 {
     T *p;
-    Data_Get_Struct(self, T, p);
+    TypedData_Get_Struct(self, T, dataType<T>(), p);
     U *u = p;
 
     VALUE exc = Qnil;
@@ -296,7 +306,7 @@ template<typename T, VALUE (T::*func)(VALUE, VALUE, VALUE, VALUE, VALUE)>
 VALUE wrappedFunction5(VALUE self, VALUE a1, VALUE a2, VALUE a3, VALUE a4, VALUE a5)
 {
     T *p;
-    Data_Get_Struct(self, T, p);
+    TypedData_Get_Struct(self, T, dataType<T>(), p);
 
     VALUE exc = Qnil;
     try{
@@ -319,7 +329,7 @@ template<typename T, typename U, VALUE (U::*func)(VALUE, VALUE, VALUE, VALUE, VA
 VALUE wrappedFunction5(VALUE self, VALUE a1, VALUE a2, VALUE a3, VALUE a4, VALUE a5)
 {
     T *p;
-    Data_Get_Struct(self, T, p);
+    TypedData_Get_Struct(self, T, dataType<T>(), p);
     U *u = p;
 
     VALUE exc = Qnil;
@@ -356,8 +366,9 @@ bool isValidStruct(const T *p)
 }
 
 template<typename T>
-void wrapMark(T *p)
+void wrapMark(void *ptr)
 {
+    T *p = static_cast<T *>(ptr);
     if (!isValidStruct(p)){
         return;
     }
@@ -365,12 +376,26 @@ void wrapMark(T *p)
 }
 
 template<typename T>
-void wrapFree(T *p)
+void wrapFree(void *ptr)
 {
+    T *p = static_cast<T *>(ptr);
     if (isValidStruct(p)){
         p->~T();
     }
     ruby_xfree(p);
+}
+
+template<typename T>
+const rb_data_type_t *dataType()
+{
+    static const rb_data_type_t type = {
+        "SevenZipRuby::WrappedObject",
+        { wrapMark<T>, wrapFree<T>, nullptr, nullptr },
+        nullptr,
+        nullptr,
+        0
+    };
+    return &type;
 }
 
 template<typename T>
@@ -379,19 +404,14 @@ VALUE wrapAlloc(VALUE cls)
     T *p = (T *)ruby_xmalloc(sizeof(T));
     std::fill_n(reinterpret_cast<unsigned char*>(p), sizeof(T), INIT_MEMORY_VALUE);
 
-    void (*mark)(T *);
-    mark = wrapMark<T>;
-    void (*free)(T *);
-    free = wrapFree<T>;
-
-    return Data_Wrap_Struct(cls, mark, free, p);
+    return TypedData_Wrap_Struct(cls, dataType<T>(), p);
 }
 
 template<typename T>
 VALUE wrapInitialize(VALUE self)
 {
     T *p;
-    Data_Get_Struct(self, T, p);
+    TypedData_Get_Struct(self, T, dataType<T>(), p);
     std::fill_n(reinterpret_cast<unsigned char*>(p), sizeof(T), ~INIT_MEMORY_VALUE);
     new(p) T();
     p->setSelf(self);
@@ -412,7 +432,7 @@ VALUE rb_define_wrapped_cpp_class(const char *name, VALUE super)
 
     VALUE cls = rb_define_class(name, super);
     rb_define_alloc_func(cls, alloc);
-    rb_define_private_method(cls, "initialize", RUBY_METHOD_FUNC(init), 0);
+    rb_define_private_method(cls, "initialize", SEVEN_ZIP_METHOD_FUNC(init), 0);
     return cls;
 }
 
@@ -428,38 +448,38 @@ VALUE rb_define_wrapped_cpp_class_under(VALUE outer, const char *name, VALUE sup
 
     VALUE cls = rb_define_class_under(outer, name, super);
     rb_define_alloc_func(cls, alloc);
-    rb_define_private_method(cls, "initialize", RUBY_METHOD_FUNC(init), 0);
+    rb_define_private_method(cls, "initialize", SEVEN_ZIP_METHOD_FUNC(init), 0);
     return cls;
 }
 
 inline void rb_define_method_ext(VALUE cls, const char *name, VALUE (*func)(VALUE))
 {
-    rb_define_method(cls, name, RUBY_METHOD_FUNC(func), 0);
+    rb_define_method(cls, name, SEVEN_ZIP_METHOD_FUNC(func), 0);
 }
 
 inline void rb_define_method_ext(VALUE cls, const char *name, VALUE (*func)(VALUE, VALUE))
 {
-    rb_define_method(cls, name, RUBY_METHOD_FUNC(func), 1);
+    rb_define_method(cls, name, SEVEN_ZIP_METHOD_FUNC(func), 1);
 }
 
 inline void rb_define_method_ext(VALUE cls, const char *name, VALUE (*func)(VALUE, VALUE, VALUE))
 {
-    rb_define_method(cls, name, RUBY_METHOD_FUNC(func), 2);
+    rb_define_method(cls, name, SEVEN_ZIP_METHOD_FUNC(func), 2);
 }
 
 inline void rb_define_method_ext(VALUE cls, const char *name, VALUE (*func)(VALUE, VALUE, VALUE, VALUE))
 {
-    rb_define_method(cls, name, RUBY_METHOD_FUNC(func), 3);
+    rb_define_method(cls, name, SEVEN_ZIP_METHOD_FUNC(func), 3);
 }
 
 inline void rb_define_method_ext(VALUE cls, const char *name, VALUE (*func)(VALUE, VALUE, VALUE, VALUE, VALUE))
 {
-    rb_define_method(cls, name, RUBY_METHOD_FUNC(func), 4);
+    rb_define_method(cls, name, SEVEN_ZIP_METHOD_FUNC(func), 4);
 }
 
 inline void rb_define_method_ext(VALUE cls, const char *name, VALUE (*func)(VALUE, VALUE, VALUE, VALUE, VALUE, VALUE))
 {
-    rb_define_method(cls, name, RUBY_METHOD_FUNC(func), 5);
+    rb_define_method(cls, name, SEVEN_ZIP_METHOD_FUNC(func), 5);
 }
 
 
@@ -490,7 +510,7 @@ template<
 VALUE rb_thread_create_helper(U func, void *p)
 {
     // old version
-    return thread_create(RUBY_METHOD_FUNC(func), p);
+    return thread_create(SEVEN_ZIP_METHOD_FUNC(func), p);
 }
 
 template<
