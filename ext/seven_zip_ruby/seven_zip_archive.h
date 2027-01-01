@@ -397,11 +397,11 @@ class ArchiveOpenCallback : public IArchiveOpenCallback, public ICryptoGetTextPa
     MY_UNKNOWN_IMP2(IArchiveOpenCallback, ICryptoGetTextPassword)
 
     // IArchiveOpenCallback
-    STDMETHOD(SetTotal)(const UInt64 *files, const UInt64 *bytes);
-    STDMETHOD(SetCompleted)(const UInt64 *files, const UInt64 *bytes);
+    STDMETHOD(SetTotal)(const UInt64 *files, const UInt64 *bytes) throw();
+    STDMETHOD(SetCompleted)(const UInt64 *files, const UInt64 *bytes) throw();
 
     // ICryptoGetTextPassword
-    STDMETHOD(CryptoGetTextPassword)(BSTR *password);
+    STDMETHOD(CryptoGetTextPassword)(BSTR *password) throw();
 
   protected:
     ArchiveReader *m_archive;
@@ -421,16 +421,16 @@ class ArchiveExtractCallback : public IArchiveExtractCallback, public ICryptoGet
     MY_UNKNOWN_IMP2(IArchiveExtractCallback, ICryptoGetTextPassword)
 
     // IProgress
-    STDMETHOD(SetTotal)(UInt64 size);
-    STDMETHOD(SetCompleted)(const UInt64 *completeValue);
+    STDMETHOD(SetTotal)(UInt64 size) throw();
+    STDMETHOD(SetCompleted)(const UInt64 *completeValue) throw();
 
     // IArchiveExtractCallback
-    STDMETHOD(GetStream)(UInt32 index, ISequentialOutStream **outStream, Int32 askExtractMode);
-    STDMETHOD(PrepareOperation)(Int32 askExtractMode);
-    STDMETHOD(SetOperationResult)(Int32 resultOperationResult);
+    STDMETHOD(GetStream)(UInt32 index, ISequentialOutStream **outStream, Int32 askExtractMode) throw();
+    STDMETHOD(PrepareOperation)(Int32 askExtractMode) throw();
+    STDMETHOD(SetOperationResult)(Int32 resultOperationResult) throw();
 
     // ICryptoGetTextPassword
-    STDMETHOD(CryptoGetTextPassword)(BSTR *password);
+    STDMETHOD(CryptoGetTextPassword)(BSTR *password) throw();
 
   private:
     ArchiveReader *m_archive;
@@ -450,19 +450,19 @@ class ArchiveUpdateCallback : public IArchiveUpdateCallback, public ICryptoGetTe
     MY_UNKNOWN_IMP2(IArchiveUpdateCallback, ICryptoGetTextPassword2)
 
     // IProgress
-    STDMETHOD(SetTotal)(UInt64 size);
-    STDMETHOD(SetCompleted)(const UInt64 *completeValue);
+    STDMETHOD(SetTotal)(UInt64 size) throw();
+    STDMETHOD(SetCompleted)(const UInt64 *completeValue) throw();
 
     // IUpdateCallback
-    STDMETHOD(EnumProperties)(IEnumSTATPROPSTG **enumerator);
+    STDMETHOD(EnumProperties)(IEnumSTATPROPSTG **enumerator) throw();
     STDMETHOD(GetUpdateItemInfo)(UInt32 index, Int32 *newData,
-                                 Int32 *newProperties, UInt32 *indexInArchive);
-    STDMETHOD(GetProperty)(UInt32 index, PROPID propID, PROPVARIANT *value);
-    STDMETHOD(GetStream)(UInt32 index, ISequentialInStream **inStream);
-    STDMETHOD(SetOperationResult)(Int32 operationResult);
+                                 Int32 *newProperties, UInt32 *indexInArchive) throw();
+    STDMETHOD(GetProperty)(UInt32 index, PROPID propID, PROPVARIANT *value) throw();
+    STDMETHOD(GetStream)(UInt32 index, ISequentialInStream **inStream) throw();
+    STDMETHOD(SetOperationResult)(Int32 operationResult) throw();
 
     // ICryptoGetTextPassword2
-    STDMETHOD(CryptoGetTextPassword2)(Int32 *passwordIsDefined, BSTR *password);
+    STDMETHOD(CryptoGetTextPassword2)(Int32 *passwordIsDefined, BSTR *password) throw();
 
   private:
     ArchiveWriter *m_archive;
@@ -480,8 +480,8 @@ class InStream : public IInStream, public CMyUnknownImp
 
     MY_UNKNOWN_IMP1(IInStream)
 
-    STDMETHOD(Seek)(Int64 offset, UInt32 seekOrigin, UInt64 *newPosition);
-    STDMETHOD(Read)(void *data, UInt32 size, UInt32 *processedSize);
+    STDMETHOD(Seek)(Int64 offset, UInt32 seekOrigin, UInt64 *newPosition) throw();
+    STDMETHOD(Read)(void *data, UInt32 size, UInt32 *processedSize) throw();
 
   private:
     VALUE m_stream;
@@ -496,8 +496,8 @@ class FileInStream : public IInStream, public CMyUnknownImp
 
     MY_UNKNOWN_IMP1(IInStream)
 
-    STDMETHOD(Seek)(Int64 offset, UInt32 seekOrigin, UInt64 *newPosition);
-    STDMETHOD(Read)(void *data, UInt32 size, UInt32 *processedSize);
+    STDMETHOD(Seek)(Int64 offset, UInt32 seekOrigin, UInt64 *newPosition) throw();
+    STDMETHOD(Read)(void *data, UInt32 size, UInt32 *processedSize) throw();
 
   private:
     ArchiveBase *m_archive;
@@ -517,10 +517,10 @@ class OutStream : public IOutStream, public CMyUnknownImp
 
     MY_UNKNOWN_IMP1(IOutStream)
 
-    STDMETHOD(Write)(const void *data, UInt32 size, UInt32 *processedSize);
+    STDMETHOD(Write)(const void *data, UInt32 size, UInt32 *processedSize) throw();
 
-    STDMETHOD(Seek)(Int64 offset, UInt32 seekOrigin, UInt64 *newPosition);
-    STDMETHOD(SetSize)(UInt64 size);
+    STDMETHOD(Seek)(Int64 offset, UInt32 seekOrigin, UInt64 *newPosition) throw();
+    STDMETHOD(SetSize)(UInt64 size) throw();
 
   private:
     VALUE m_stream;
@@ -536,10 +536,10 @@ class FileOutStream : public IOutStream, public CMyUnknownImp
 
     MY_UNKNOWN_IMP1(IOutStream)
 
-    STDMETHOD(Write)(const void *data, UInt32 size, UInt32 *processedSize);
+    STDMETHOD(Write)(const void *data, UInt32 size, UInt32 *processedSize) throw();
 
-    STDMETHOD(Seek)(Int64 offset, UInt32 seekOrigin, UInt64 *newPosition);
-    STDMETHOD(SetSize)(UInt64 size);
+    STDMETHOD(Seek)(Int64 offset, UInt32 seekOrigin, UInt64 *newPosition) throw();
+    STDMETHOD(SetSize)(UInt64 size) throw();
 
   private:
     const std::string m_filename;
