@@ -1,25 +1,33 @@
 name: release
 
+permissions:
+  contents: write
+  packages: write
+  id-token: write
+  pull-requests: write
+
 on:
   workflow_dispatch:
     inputs:
       next_version:
         description: |
-          Next release version. Possible values: x.y.z, major, minor, patch (or pre|rc|etc).
-          Also, you can pass 'skip' to skip 'git tag' and do 'gem push' for the current version
+          Next release version. Possible values: x.y.z, major, minor, patch or pre|rc|etc
         required: true
-        default: 'skip'
+        default: "skip"
   repository_dispatch:
-    types: [ do-release ]
+    types: [do-release]
 
-permissions:
-  contents: write
-  packages: write
-  id-token: write
+  # The publish leg: when the release PR (head branch release/v*) merges,
+  # metanorma/ci tags the merge commit and publishes (metanorma/ci#515).
+  # Ordinary PR closes are skipped inside the reusable workflow.
+  pull_request:
+    types:
+      - closed
 
 jobs:
   release:
-    uses: fontist/support/.github/workflows/release.yml@main
+    uses: metanorma/ci/.github/workflows/rubygems-release.yml@main
     with:
       next_version: ${{ github.event.inputs.next_version }}
     secrets:
+      pat_token: ${{ secrets.GITHUB_TOKEN }}
