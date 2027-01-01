@@ -4,10 +4,12 @@
 
 This is a Ruby gem library to extract/compress [7-Zip](http://www.7-zip.org) archives.
 
-This extension calls the native library, 7z.dll or 7z.so, internally and these libraries are included in this gem.
+This extension calls the native library, 7z.dll or 7z.so, internally. On Unix
+7z.so is built from the bundled 7-Zip 25.01 source (ext/7zip); on Windows the
+gem ships the official 7z.dll / 7z64.dll.
 
 ## Features
-* Uses official shared library, 7z.dll or 7z.so, internally.
+* Uses official 7-Zip (25.01 source on Unix; official Windows DLLs).
 * Supports extracting data into memory.
 
 ## Document

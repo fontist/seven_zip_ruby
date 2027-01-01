@@ -1242,7 +1242,7 @@ STDMETHODIMP ArchiveExtractCallback::GetStream(UInt32 index, ISequentialOutStrea
     }
 
     OutStream *stream = new OutStream(rb_stream, m_archive);
-    CMyComPtr<OutStream> ptr(stream);
+    CMyComPtr<IOutStream> ptr(stream);
     *outStream = ptr.Detach();
 
     return S_OK;
@@ -1457,11 +1457,11 @@ STDMETHODIMP ArchiveUpdateCallback::GetStream(UInt32 index, ISequentialInStream 
 
     if (NIL_P(rb_stream) && !(filepath.empty())){
         FileInStream *stream = new FileInStream(filepath, m_archive);
-        CMyComPtr<FileInStream> ptr(stream);
+        CMyComPtr<IInStream> ptr(stream);
         *inStream = ptr.Detach();
     }else{
         InStream *stream = new InStream(rb_stream, m_archive);
-        CMyComPtr<InStream> ptr(stream);
+        CMyComPtr<IInStream> ptr(stream);
         *inStream = ptr.Detach();
     }
 
