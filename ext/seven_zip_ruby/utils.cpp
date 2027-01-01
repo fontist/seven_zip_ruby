@@ -500,6 +500,11 @@ static HRESULT MyPropVariantClear(PROPVARIANT *prop)
   // PropVariantClear can clear VT_BLOB.
 }
 
+CPropVariant::~CPropVariant() throw()
+{
+  Clear();
+}
+
 HRESULT CPropVariant::Clear() throw()
 {
   if (vt == VT_EMPTY)

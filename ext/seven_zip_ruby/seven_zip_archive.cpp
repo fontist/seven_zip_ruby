@@ -1156,7 +1156,7 @@ ArchiveOpenCallback::ArchiveOpenCallback(ArchiveReader *archive, const std::stri
 {
 }
 
-STDMETHODIMP ArchiveOpenCallback::SetTotal(const UInt64 *files, const UInt64 *bytes)
+STDMETHODIMP ArchiveOpenCallback::SetTotal(const UInt64 *files, const UInt64 *bytes) throw()
 {
     // This function is called periodically, so use this function as a check function of interrupt.
     if (m_archive->isErrorState()){
@@ -1165,7 +1165,7 @@ STDMETHODIMP ArchiveOpenCallback::SetTotal(const UInt64 *files, const UInt64 *by
     return S_OK;
 }
 
-STDMETHODIMP ArchiveOpenCallback::SetCompleted(const UInt64 *files, const UInt64 *bytes)
+STDMETHODIMP ArchiveOpenCallback::SetCompleted(const UInt64 *files, const UInt64 *bytes) throw()
 {
     // This function is called periodically, so use this function as a check function of interrupt.
     if (m_archive->isErrorState()){
@@ -1174,7 +1174,7 @@ STDMETHODIMP ArchiveOpenCallback::SetCompleted(const UInt64 *files, const UInt64
     return S_OK;
 }
 
-STDMETHODIMP ArchiveOpenCallback::CryptoGetTextPassword(BSTR *password)
+STDMETHODIMP ArchiveOpenCallback::CryptoGetTextPassword(BSTR *password) throw()
 {
     if (!m_password_specified){
         return E_ABORT;
@@ -1198,7 +1198,7 @@ ArchiveExtractCallback::ArchiveExtractCallback(ArchiveReader *archive, const std
 {
 }
 
-STDMETHODIMP ArchiveExtractCallback::SetTotal(UInt64 size)
+STDMETHODIMP ArchiveExtractCallback::SetTotal(UInt64 size) throw()
 {
     // This function is called periodically, so use this function as a check function of interrupt.
     if (m_archive->isErrorState()){
@@ -1207,7 +1207,7 @@ STDMETHODIMP ArchiveExtractCallback::SetTotal(UInt64 size)
     return S_OK;
 }
 
-STDMETHODIMP ArchiveExtractCallback::SetCompleted(const UInt64 *completeValue)
+STDMETHODIMP ArchiveExtractCallback::SetCompleted(const UInt64 *completeValue) throw()
 {
     // This function is called periodically, so use this function as a check function of interrupt.
     if (m_archive->isErrorState()){
@@ -1217,7 +1217,7 @@ STDMETHODIMP ArchiveExtractCallback::SetCompleted(const UInt64 *completeValue)
 }
 
 STDMETHODIMP ArchiveExtractCallback::GetStream(UInt32 index, ISequentialOutStream **outStream,
-                                               Int32 askExtractMode)
+                                               Int32 askExtractMode) throw()
 {
     switch(askExtractMode){
       case NArchive::NExtract::NAskMode::kExtract:
@@ -1248,12 +1248,12 @@ STDMETHODIMP ArchiveExtractCallback::GetStream(UInt32 index, ISequentialOutStrea
     return S_OK;
 }
 
-STDMETHODIMP ArchiveExtractCallback::PrepareOperation(Int32 askExtractMode)
+STDMETHODIMP ArchiveExtractCallback::PrepareOperation(Int32 askExtractMode) throw()
 {
     return S_OK;
 }
 
-STDMETHODIMP ArchiveExtractCallback::SetOperationResult(Int32 resultOperationResult)
+STDMETHODIMP ArchiveExtractCallback::SetOperationResult(Int32 resultOperationResult) throw()
 {
     UInt32 index;
     VALUE stream;
@@ -1292,7 +1292,7 @@ STDMETHODIMP ArchiveExtractCallback::SetOperationResult(Int32 resultOperationRes
     return S_OK;
 }
 
-STDMETHODIMP ArchiveExtractCallback::CryptoGetTextPassword(BSTR *password)
+STDMETHODIMP ArchiveExtractCallback::CryptoGetTextPassword(BSTR *password) throw()
 {
     if (!m_password_specified){
         return E_ABORT;
@@ -1316,7 +1316,7 @@ ArchiveUpdateCallback::ArchiveUpdateCallback(ArchiveWriter *archive, const std::
 {
 }
 
-STDMETHODIMP ArchiveUpdateCallback::SetTotal(UInt64 size)
+STDMETHODIMP ArchiveUpdateCallback::SetTotal(UInt64 size) throw()
 {
     // This function is called periodically, so use this function as a check function of interrupt.
     if (m_archive->isErrorState()){
@@ -1325,7 +1325,7 @@ STDMETHODIMP ArchiveUpdateCallback::SetTotal(UInt64 size)
     return S_OK;
 }
 
-STDMETHODIMP ArchiveUpdateCallback::SetCompleted(const UInt64 *completeValue)
+STDMETHODIMP ArchiveUpdateCallback::SetCompleted(const UInt64 *completeValue) throw()
 {
     // This function is called periodically, so use this function as a check function of interrupt.
     if (m_archive->isErrorState()){
@@ -1334,13 +1334,13 @@ STDMETHODIMP ArchiveUpdateCallback::SetCompleted(const UInt64 *completeValue)
     return S_OK;
 }
 
-STDMETHODIMP ArchiveUpdateCallback::EnumProperties(IEnumSTATPROPSTG **enumerator)
+STDMETHODIMP ArchiveUpdateCallback::EnumProperties(IEnumSTATPROPSTG **enumerator) throw()
 {
     return E_NOTIMPL;
 }
 
 STDMETHODIMP ArchiveUpdateCallback::GetUpdateItemInfo(UInt32 index, Int32 *newData,
-                                                      Int32 *newProperties, UInt32 *indexInArchive)
+                                                      Int32 *newProperties, UInt32 *indexInArchive) throw()
 {
     bool new_data = false;
     bool new_properties = false;
@@ -1364,7 +1364,7 @@ STDMETHODIMP ArchiveUpdateCallback::GetUpdateItemInfo(UInt32 index, Int32 *newDa
     return S_OK;
 }
 
-STDMETHODIMP ArchiveUpdateCallback::GetProperty(UInt32 index, PROPID propID, PROPVARIANT *value)
+STDMETHODIMP ArchiveUpdateCallback::GetProperty(UInt32 index, PROPID propID, PROPVARIANT *value) throw()
 {
     VALUE info = m_archive->itemInfo(index);
 
@@ -1425,7 +1425,7 @@ STDMETHODIMP ArchiveUpdateCallback::GetProperty(UInt32 index, PROPID propID, PRO
     return S_OK;
 }
 
-STDMETHODIMP ArchiveUpdateCallback::GetStream(UInt32 index, ISequentialInStream **inStream)
+STDMETHODIMP ArchiveUpdateCallback::GetStream(UInt32 index, ISequentialInStream **inStream) throw()
 {
     VALUE rb_stream;
     std::string filepath;
@@ -1468,7 +1468,7 @@ STDMETHODIMP ArchiveUpdateCallback::GetStream(UInt32 index, ISequentialInStream 
     return S_OK;
 }
 
-STDMETHODIMP ArchiveUpdateCallback::SetOperationResult(Int32 operationResult)
+STDMETHODIMP ArchiveUpdateCallback::SetOperationResult(Int32 operationResult) throw()
 {
     UInt32 index;
     VALUE stream;
@@ -1492,7 +1492,7 @@ STDMETHODIMP ArchiveUpdateCallback::SetOperationResult(Int32 operationResult)
     return S_OK;
 }
 
-STDMETHODIMP ArchiveUpdateCallback::CryptoGetTextPassword2(Int32 *passwordIsDefined, BSTR *password)
+STDMETHODIMP ArchiveUpdateCallback::CryptoGetTextPassword2(Int32 *passwordIsDefined, BSTR *password) throw()
 {
     if (m_password_specified){
         *passwordIsDefined = 1;
@@ -1510,7 +1510,7 @@ InStream::InStream(VALUE stream, ArchiveBase *archive)
 {
 }
 
-STDMETHODIMP InStream::Seek(Int64 offset, UInt32 seekOrigin, UInt64 *newPosition)
+STDMETHODIMP InStream::Seek(Int64 offset, UInt32 seekOrigin, UInt64 *newPosition) throw()
 {
     bool ret = m_archive->runRubyAction([&](){
         VALUE whence;
@@ -1541,7 +1541,7 @@ STDMETHODIMP InStream::Seek(Int64 offset, UInt32 seekOrigin, UInt64 *newPosition
     return S_OK;
 }
 
-STDMETHODIMP InStream::Read(void *data, UInt32 size, UInt32 *processedSize)
+STDMETHODIMP InStream::Read(void *data, UInt32 size, UInt32 *processedSize) throw()
 {
     bool ret = m_archive->runRubyAction([&](){
         VALUE str = rb_funcall(m_stream, INTERN("read"), 1, ULONG2NUM(size));
@@ -1596,7 +1596,7 @@ FileInStream::~FileInStream()
 #endif
 }
 
-STDMETHODIMP FileInStream::Seek(Int64 offset, UInt32 seekOrigin, UInt64 *newPosition)
+STDMETHODIMP FileInStream::Seek(Int64 offset, UInt32 seekOrigin, UInt64 *newPosition) throw()
 {
 #ifdef USE_WIN32_FILE_API
     if (m_file_handle == INVALID_HANDLE_VALUE){
@@ -1656,7 +1656,7 @@ STDMETHODIMP FileInStream::Seek(Int64 offset, UInt32 seekOrigin, UInt64 *newPosi
 #endif
 }
 
-STDMETHODIMP FileInStream::Read(void *data, UInt32 size, UInt32 *processedSize)
+STDMETHODIMP FileInStream::Read(void *data, UInt32 size, UInt32 *processedSize) throw()
 {
 #ifdef USE_WIN32_FILE_API
     if (m_file_handle == INVALID_HANDLE_VALUE){
@@ -1693,7 +1693,7 @@ OutStream::OutStream(VALUE stream, ArchiveBase *archive)
 {
 }
 
-STDMETHODIMP OutStream::Write(const void *data, UInt32 size, UInt32 *processedSize)
+STDMETHODIMP OutStream::Write(const void *data, UInt32 size, UInt32 *processedSize) throw()
 {
     bool ret = m_archive->runRubyAction([&](){
         VALUE str = rb_str_new(reinterpret_cast<const char*>(data), size);
@@ -1723,7 +1723,7 @@ STDMETHODIMP OutStream::Write(const void *data, UInt32 size, UInt32 *processedSi
     return S_OK;
 }
 
-STDMETHODIMP OutStream::Seek(Int64 offset, UInt32 seekOrigin, UInt64 *newPosition)
+STDMETHODIMP OutStream::Seek(Int64 offset, UInt32 seekOrigin, UInt64 *newPosition) throw()
 {
     bool ret = m_archive->runRubyAction([&](){
         VALUE whence;
@@ -1754,7 +1754,7 @@ STDMETHODIMP OutStream::Seek(Int64 offset, UInt32 seekOrigin, UInt64 *newPositio
     return S_OK;
 }
 
-STDMETHODIMP OutStream::SetSize(UInt64 size)
+STDMETHODIMP OutStream::SetSize(UInt64 size) throw()
 {
     bool ret = m_archive->runRubyAction([&](){
         rb_funcall(m_stream, INTERN("truncate"), 1, ULL2NUM(size));
